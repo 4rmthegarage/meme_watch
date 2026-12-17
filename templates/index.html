@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MemeWatch | Market Monitor</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #f3f4f1;
+            color: #20251f;
+            font-family: Arial, sans-serif;
+        }
+        header {
+            background: #20251f;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header strong { letter-spacing: 1px; }
+        header span { color: #b8c0b6; font-size: 13px; }
+        main { width: 86%; max-width: 1050px; margin: 38px auto; }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        h1 { margin: 0 0 7px; font-size: 28px; }
+        .muted { color: #737b72; font-size: 13px; }
+        .refresh, .back {
+            display: inline-block;
+            background: #20251f;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+            gap: 15px;
+        }
+        .card, .detail {
+            background: white;
+            border: 1px solid #e1e4de;
+            border-radius: 8px;
+            padding: 18px;
+        }
+        .card { color: inherit; text-decoration: none; }
+        .card:hover { border-color: #899488; }
+        .coin-head { display: flex; align-items: center; gap: 10px; }
+        .coin-mark { width: 30px; height: 30px; border-radius: 50%; background: #e8ece5; color: #354234; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+        .coin-name { font-weight: bold; }
+        .symbol { color: #858d83; font-size: 12px; margin-top: 3px; }
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin: 20px 0 12px;
+        }
+        .price { font-size: 22px; font-weight: bold; }
+        .up { color: #16834b; }
+        .down { color: #c3443e; }
+        .neutral { color: #777f75; }
+        .bar { height: 5px; background: #ecefea; border-radius: 5px; overflow: hidden; }
+        .bar span { display: block; height: 100%; background: #16834b; }
+        .bar span.down { background: #c3443e; }
+        .reading {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 6px 8px;
+            background: #f0f2ee;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 22px 0;
+        }
+        .stat { background: #f5f6f3; padding: 14px; border-radius: 5px; }
+        .stat small { display: block; color: #737b72; margin-bottom: 7px; }
+        .stat strong { font-size: 17px; }
+        .section-title { margin: 24px 0 10px; font-size: 16px; }
+        .note {
+            border-left: 3px solid #9aa493;
+            background: #f5f6f3;
+            padding: 13px;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+        .footer { margin-top: 25px; color: #858d83; font-size: 11px; line-height: 1.5; }
+        .error { background: #fff1ef; color: #a33b34; padding: 14px; border-radius: 5px; }
+        @media (max-width: 600px) {
+            main { width: 90%; margin: 27px auto; }
+            header { padding: 16px 5%; }
+            .top { align-items: flex-start; }
+            h1 { font-size: 23px; }
+            .stats { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <strong>MEMEWATCH</strong>
+    <span>CRYPTO MARKET MONITOR</span>
+</header>
+
+<main>
+    {% if coin %}
+        <div class="top">
+            <div>
+                <h1>{{ coin.name }}</h1>
+                <div class="muted">{{ coin.symbol|upper }} · Individual market reading</div>
+            </div>
+            <a class="back" href="/">← All coins</a>
+        </div>
+
+        <section class="detail">
+            <div class="coin-head">
+                <div class="coin-mark">{{ coin.symbol[:1] }}</div>
+                <div>
+                    <div class="coin-name">{{ coin.name }}</div>
+                    <div class="symbol">{{ coin.symbol|upper }}</div>
+                </div>
+            </div>
+            <div class="price-row">
+                <span class="price">{{ coin.price_text }}</span>
+                <strong class="{{ coin.change_class }}">{{ coin.change_text }}</strong>
+            </div>
+            <div class="bar">
+                <span class="{{ coin.change_class }}" style="width: {{ coin.bar_width }}%"></span>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <small>Market capitalisation</small>
+                    <strong>{{ coin.market_cap_text }}</strong>
+                </div>
+                <div class="stat">
+                    <small>24h trading volume</small>
+                    <strong>{{ coin.volume_text }}</strong>
+                </div>
+                <div class="stat">
+                    <small>Volume / market cap</small>
+                    <strong>{{ coin.turnover_text }}</strong>
+                </div>
+                <div class="stat">
+                    <small>Market activity</small>
+                    <strong>{{ coin.activity }}</strong>
+                </div>
+            </div>
+
+            <h2 class="section-title">Market reading</h2>
+            <div class="note">
+                <strong class="{{ coin.reading_class }}">{{ coin.reading }}</strong><br>
+                This reading is based on the coin's 24-hour price movement.
+                {{ coin.activity }} is a comparison of 24-hour volume with market
+                capitalisation. Watch whether the price movement continues and
+                whether trading activity changes.
+            </div>
+        </section>
+    {% else %}
+        <div class="top">
+            <div>
+                <h1>Market overview</h1>
+                <div class="muted">A simple look at selected meme coins.</div>
+            </div>
+            <a class="refresh" href="/">↻ Refresh</a>
+        </div>
+
+        {% if error %}
+            <div class="error">{{ error }} Please refresh in a moment.</div>
+        {% elif coins %}
+            <div class="grid">
+                {% for coin in coins %}
+                    <a class="card" href="/coin/{{ coin.symbol }}">
+                        <div class="coin-head">
+                            <div class="coin-mark">{{ coin.symbol[:1] }}</div>
+                            <div>
+                                <div class="coin-name">{{ coin.name }}</div>
+                                <div class="symbol">{{ coin.symbol|upper }}</div>
+                            </div>
+                        </div>
+                        <div class="price-row">
+                            <span class="price">{{ coin.price_text }}</span>
+                            <strong class="{{ coin.change_class }}">{{ coin.change_text }}</strong>
+                        </div>
+                        <div class="bar">
+                            <span class="{{ coin.change_class }}" style="width: {{ coin.bar_width }}%"></span>
+                        </div>
+                        <div class="muted" style="margin-top: 13px;">
+                            Market cap: {{ coin.market_cap_text }}<br>
+                            24h volume: {{ coin.volume_text }}
+                        </div>
+                        <span class="reading {{ coin.reading_class }}">{{ coin.reading }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <div class="footer">
+        Market data provided by CoinLore · Last page refresh: {{ updated or "—" }}<br>
+        Market readings are simple observations, not financial advice or guaranteed predictions.
+    </div>
+</main>
+</body>
+</html>
